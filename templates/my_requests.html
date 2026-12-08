@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}My requests — LearnLoop{% endblock %}{% block content %}<section class="hero"><div class="eyebrow">YOUR LEARNING GOALS</div><h1>My <em>requests.</em></h1><p class="lead">Requests submitted from this browser session.</p></section>{% if items %}<section class="request-list">{% for item in items %}<article class="request-card"><div class="request-card-head"><strong>{{ item.subject }} · {{ item.topic }}</strong><span class="status-pill">{{ item.status|title }}</span></div><div class="muted tiny">{{ item.education_level }}{% if item.stream %} · {{ item.stream }}{% endif %} · {{ item.request_code }}</div><p>{{ item.request_text }}</p><div class="muted tiny">Submitted {{ item.created_at }}</div>
+
+<a class="primary button"
+   href="{{ url_for('request_received', request_code=item.request_code) }}">
+    Open request
+</a>
+
+</article>{% endfor %}</section>{% else %}<section class="panel empty-state"><h2>No requests yet</h2><p class="muted">Your submitted learning requests will appear here.</p><a class="primary button" href="{{ url_for('index') }}#learning-request">Create your first request</a></section>{% endif %}{% endblock %}

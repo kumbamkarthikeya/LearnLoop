@@ -1,0 +1,85 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="/lesson/{{ module }}">← Back to lesson</a>
+    <span>/</span>
+    Practice
+</div>
+
+<section class="lesson-hero compact">
+    <div class="eyebrow">PRACTICE SESSION · {{ m.subject }}</div>
+
+    <h1>Apply what you've learned.</h1>
+
+    <p class="lead">
+        Answer every question below and show your working.
+        Your answers will be evaluated together when you submit.
+    </p>
+</section>
+
+<form action="/answer" method="post" class="practice-list">
+
+    <input type="hidden" name="module" value="{{ module }}">
+
+    {% for q in questions %}
+
+    <article class="question-card">
+
+        <div class="question-top">
+            <span class="eyebrow">
+                QUESTION {{ loop.index }} OF {{ questions|length }}
+            </span>
+
+            {% if q.attempts %}
+            <span class="muted tiny">
+                Attempted {{ q.attempts }}×
+            </span>
+            {% endif %}
+        </div>
+
+        <h2>{{ q.prompt }}</h2>
+
+        <label for="answer_{{ q.id }}">Your answer</label>
+
+        <input
+            id="answer_{{ q.id }}"
+            type="text"
+            name="answer_{{ q.id }}"
+            required
+            autocomplete="off"
+            placeholder="Enter your answer"
+        >
+
+        <label for="working_{{ q.id }}">
+            Your working / reasoning
+            <span>(recommended)</span>
+        </label>
+
+        <textarea
+            id="working_{{ q.id }}"
+            name="working_{{ q.id }}"
+            rows="3"
+            placeholder="Explain the steps you followed..."
+        ></textarea>
+
+        <details>
+            <summary>Show a hint</summary>
+            <p>{{ q.hint }}</p>
+        </details>
+
+    </article>
+
+    {% endfor %}
+
+    <div class="practice-submit">
+        <button type="submit" class="primary">
+            Submit all answers →
+        </button>
+    </div>
+
+</form>
+
+{% endblock %}

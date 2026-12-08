@@ -1,0 +1,192 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="breadcrumb">
+    <a href="/">← Home</a>
+    <span>/</span>
+    Personalized learning path
+</div>
+
+<section class="lesson-hero">
+    <div class="eyebrow">YOUR PERSONALIZED LEARNING PATH</div>
+
+    <h1>{{ learning_path.topic }}</h1>
+
+    <p class="lead">
+        Your diagnostic assessment has helped identify which prerequisite
+        concepts need more attention before progressing to your main topic.
+    </p>
+
+    <div class="lesson-meta">
+        <span>{{ learning_path.lessons|length }} lessons recommended</span>
+        <span>·</span>
+        <span>{{ learning_path.mastered_prerequisites|length }} prerequisites mastered</span>
+    </div>
+</section>
+
+<section class="lesson-layout">
+
+    <div>
+
+        <div class="eyebrow">01 / YOUR LEARNING PRIORITIES</div>
+
+        <h2>Start with what needs improvement</h2>
+
+        {% if learning_path.lessons %}
+
+            {% for lesson in learning_path.lessons %}
+
+                <article class="concept">
+
+                    <span class="number">
+                        {{ '%02d'|format(loop.index) }}
+                    </span>
+
+                    <div>
+                        <h3>{{ lesson.prerequisite }}</h3>
+
+                        <p>
+                            Assessment score: {{ lesson.score }}%
+                        </p>
+
+                        <p>
+                            {{ lesson.objective }}
+                        </p>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="notice info">
+                You have demonstrated sufficient understanding of all
+                assessed prerequisites. You can proceed to the main topic.
+            </div>
+
+        {% endif %}
+
+        {% if learning_path.lessons %}
+
+            <div class="eyebrow section-gap">
+                02 / PERSONALIZED LESSONS
+            </div>
+
+            <h2>Strengthen your foundations</h2>
+
+            {% for lesson in learning_path.lessons %}
+
+                <article class="example">
+
+                    
+<h3>{{ lesson.prerequisite }}</h3>
+
+{% if lesson.content_source == "generic_fallback" %}
+    <div class="notice info">
+        Generic learning scaffold — curated subject-specific
+        lesson unavailable.
+    </div>
+{% else %}
+    <div class="notice info">
+        Curated lesson
+    </div>
+{% endif %}
+
+<p>{{ lesson.explanation }}</p>
+
+
+                    {% for title, body in lesson.concepts %}
+
+                        <div class="concept">
+                            <div>
+                                <b>{{ title }}</b>
+                                <p>{{ body }}</p>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="eyebrow section-gap">
+                        WORKED EXAMPLES
+                    </div>
+
+                    {% for title, body in lesson.examples %}
+
+                        <div class="example">
+                            <b>{{ title }}</b>
+                            <p>{{ body }}</p>
+                        </div>
+
+                    {% endfor %}
+
+                </article>
+
+            {% endfor %}
+
+        {% endif %}
+
+        <div class="eyebrow section-gap">
+            03 / NEXT STAGE
+        </div>
+
+        <h2>What comes next?</h2>
+
+        <div class="notice info">
+            {{ learning_path.next_stage }}
+        </div>
+
+        {% if learning_path.mastered_prerequisites %}
+
+            <h3>Prerequisites already mastered</h3>
+
+            <ul>
+                {% for prerequisite in learning_path.mastered_prerequisites %}
+                    <li>{{ prerequisite }}</li>
+                {% endfor %}
+            </ul>
+
+        {% endif %}
+                {% if learning_path.unassessed_prerequisites %}
+
+            <h3>Prerequisites not assessed</h3>
+
+            <div class="notice info">
+                Diagnostic questions were unavailable for these
+                prerequisites. No scores have been assigned.
+            </div>
+
+            <ul>
+                {% for prerequisite in learning_path.unassessed_prerequisites %}
+                    <li>
+                        {{ prerequisite }} — Not assessed
+                    </li>
+                {% endfor %}
+            </ul>
+
+        {% endif %}
+
+    </div>
+
+    <aside class="side-card">
+
+        <div class="eyebrow">LEARNING STATUS</div>
+
+        <h3>Your learning path is ready</h3>
+
+        <p>
+            Lessons are ordered according to your diagnostic assessment
+            results, starting with your weakest prerequisite.
+        </p>
+
+        <a class="secondary-button" href="{{ url_for('my_requests') }}">
+            View my requests
+        </a>
+
+    </aside>
+
+</section>
+
+{% endblock %}

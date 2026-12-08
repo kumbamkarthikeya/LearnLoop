@@ -1,0 +1,148 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Learning analysis — LearnLoop{% endblock %}
+
+{% block content %}
+<section class="feedback-wrap">
+    <div class="feedback-card">
+
+        <div class="result-mark good">✓</div>
+        <div class="eyebrow">REQUEST SAVED · LEARNING ANALYSED</div>
+
+        <h1>Your learning journey starts here.</h1>
+
+        <p class="lead">
+            Your request has been saved and a preliminary learning plan
+            has been generated.
+        </p>
+
+        <div class="request-summary">
+            <div>
+                <small>Request ID</small>
+                <strong>{{ item.request_code }}</strong>
+            </div>
+
+            <div>
+                <small>Education level</small>
+                <strong>{{ item.education_level }}</strong>
+            </div>
+
+            <div>
+                <small>Subject / topic</small>
+                <strong>{{ item.subject }} · {{ item.topic }}</strong>
+            </div>
+
+            {% if item.stream %}
+            <div>
+                <small>Stream / field</small>
+                <strong>{{ item.stream }}</strong>
+            </div>
+            {% endif %}
+
+            <div>
+                <small>Your learning goal</small>
+                <p>{{ item.request_text }}</p>
+            </div>
+        </div>
+
+        {% if analysis %}
+
+        <h2>Learning profile</h2>
+
+        <div class="request-summary">
+            <div>
+                <small>Learning objective</small>
+                <strong>{{ analysis.profile.learning_objective }}</strong>
+            </div>
+
+            <div>
+                <small>Known background identified</small>
+                {% if analysis.profile.known_background %}
+                    <ul>
+                    {% for background in analysis.profile.known_background %}
+                        <li>{{ background }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No specific background identified from your request.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <small>Potential knowledge gaps identified</small>
+                {% if analysis.profile.knowledge_gaps %}
+                    <ul>
+                    {% for gap in analysis.profile.knowledge_gaps %}
+                        <li>{{ gap }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No specific knowledge gaps identified yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <h2>Recommended learning plan</h2>
+
+        <div class="request-summary">
+            <div>
+                <small>Prerequisites to review</small>
+                {% if analysis.plan.prerequisites %}
+                    <ol>
+                    {% for prerequisite in analysis.plan.prerequisites %}
+                        <li>{{ prerequisite }}</li>
+                    {% endfor %}
+                    </ol>
+                {% else %}
+                    <p>No prerequisites identified.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <small>Starting level</small>
+                <strong>{{ analysis.plan.starting_level }}</strong>
+            </div>
+
+            <div>
+                <small>Estimated difficulty</small>
+                <strong>{{ analysis.plan.estimated_difficulty }}</strong>
+            </div>
+
+            <div>
+                <small>Learning stages</small>
+                <ol>
+                {% for stage in analysis.plan.learning_stages %}
+                    <li>{{ stage }}</li>
+                {% endfor %}
+                </ol>
+            </div>
+        </div>
+
+        <p class="caveat">
+            Analysis type: {{ analysis.provider }}.
+            This is simulated, rule-based analysis, not output from a
+            live AI model. The identified background and knowledge gaps
+            are preliminary and have not yet been verified through
+            diagnostic assessment.
+        </p>
+
+        {% endif %}
+
+                    <div class="actions">
+                <a class="primary button" href="{{ url_for('start_assessment', request_code=item.request_code) }}">
+                    Start Diagnostic Assessment
+                </a>
+
+                <a class="secondary-button" href="{{ url_for('index') }}">
+                    Submit another request
+                </a>
+
+                <a class="secondary-button" href="{{ url_for('my_requests') }}">
+                    View my requests
+                </a>
+            </div>
+
+        </div>
+    </section>
+{% endblock %}

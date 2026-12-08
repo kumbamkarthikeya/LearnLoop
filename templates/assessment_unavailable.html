@@ -1,0 +1,44 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Assessment Unavailable — LearnLoop{% endblock %}
+
+{% block content %}
+
+<section class="assessment-wrap">
+    <div class="assessment-card">
+
+        <div class="eyebrow">PERSONALIZED LEARNING · ASSESSMENT</div>
+
+        <h1>Your assessment is not available yet.</h1>
+
+        <p class="lead">
+            LearnLoop has identified the prerequisites for
+            {{ item.subject }} — {{ item.topic }}, but diagnostic
+            questions have not yet been added for all of them.
+        </p>
+
+        <div class="notice info">
+            {{ message }}
+        </div>
+
+        <p class="muted">
+            This topic is not lost. The assessment question bank
+            needs to be expanded before LearnLoop can evaluate
+            these prerequisites accurately.
+        </p>
+
+        <div class="actions">
+            <a class="primary button" href="{{ url_for('index') }}">
+                Return home →
+            </a>
+
+            <a class="secondary-button" href="{{ url_for('my_requests') }}">
+                View my requests
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

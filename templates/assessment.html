@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Diagnostic Assessment — LearnLoop{% endblock %}
+
+{% block content %}
+<section class="assessment-wrap">
+
+    <div class="assessment-card">
+
+        <div class="eyebrow">PERSONALIZED LEARNING · DIAGNOSTIC ASSESSMENT</div>
+
+        <h1>Let's understand what you already know.</h1>
+
+        <p class="lead">
+            Answer the following questions to help identify
+            your strengths and areas that need improvement.
+        </p>
+
+        <div class="assessment-topic">
+            <small>Subject / topic</small>
+            <strong>{{ item.subject }} · {{ item.topic }}</strong>
+        </div>
+{% if unassessed_prerequisites %}
+<div class="assessment-coverage-notice">
+    <strong>Assessment coverage notice</strong>
+
+    <p>
+        Some prerequisites do not yet have diagnostic questions.
+        Your knowledge of these areas cannot be determined by this assessment.
+    </p>
+
+    <ul>
+        {% for prerequisite in unassessed_prerequisites %}
+        <li>{{ prerequisite }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+        <form method="POST"
+              action="{{ url_for('submit_assessment',
+                                  request_code=item.request_code) }}">
+
+            {% for question in questions %}
+
+            <div class="assessment-question">
+
+                <small class="question-count">
+                    Question {{ loop.index }} of {{ questions|length }}
+                </small>
+
+                <p class="question-prerequisite">
+                    {{ question.prerequisite }}
+                </p>
+
+                <h3>{{ question.question }}</h3>
+
+                {% set question_index = loop.index0 %}
+
+                <div class="assessment-options">
+
+                    {% for option in question.options %}
+
+                    <label class="assessment-option">
+                        <input
+                            type="radio"
+                            name="answer_{{ question_index }}"
+                            value="{{ option }}"
+                            required
+                        >
+                        <span>{{ option }}</span>
+                    </label>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="actions">
+                <button class="primary button" type="submit">
+                    Submit assessment →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}

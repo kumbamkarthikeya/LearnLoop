@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="LearnLoop — a foundation for personalized learning requests."><title>{% block title %}LearnLoop — Learn in your own loop{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="topbar"><a class="brand" href="/">learnloop<span>.</span></a><nav><a href="/">Home</a><a href="/my-requests">My requests</a><a href="/progress">Practice progress</a></nav><span class="beta">VERSION 0</span></header>
+<main class="container">{% with messages=get_flashed_messages() %}{% if messages %}<div class="notice">{{ messages[0] }}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
+<footer>LearnLoop · Version 0 foundation · Learning requests are stored locally in this prototype. Automatic AI tutoring is not yet enabled.</footer></body></html>

@@ -1,0 +1,161 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Assessment Results — LearnLoop{% endblock %}
+
+{% block content %}
+<section class="feedback-wrap">
+    <div class="feedback-card">
+
+        <div class="eyebrow">PERSONALIZED LEARNING · ASSESSMENT RESULTS</div>
+
+        <h1>Your learning assessment results</h1>
+
+        <p class="lead">
+            Here's what your answers tell us about your current understanding.
+        </p>
+
+        <div class="request-summary">
+            <div>
+                <small>Subject / topic</small>
+                <strong>{{ item.subject }} · {{ item.topic }}</strong>
+            </div>
+
+            <div>
+                <small>Questions answered correctly</small>
+                <strong>{{ result.correct_count }} / {{ result.total_questions }}</strong>
+            </div>
+
+            <div>
+                <small>Overall score</small>
+                <strong>{{ result.score_percentage }}%</strong>
+            </div>
+        </div>
+
+        <h2>Individual question feedback</h2>
+
+        {% for question in question_results %}
+        <div class="request-summary">
+
+            <h3>Question {{ question.number }}</h3>
+
+            <p>
+                <strong>Prerequisite:</strong>
+                {{ question.prerequisite }}
+            </p>
+
+            <p>
+                <strong>Question:</strong>
+                {{ question.question }}
+            </p>
+
+            <p>
+                <strong>Your answer:</strong>
+                {{ question.selected_answer }}
+            </p>
+
+            <p>
+                <strong>Correct answer:</strong>
+                {{ question.correct_answer }}
+            </p>
+
+            {% if question.is_correct %}
+                <p>
+                    <strong>Result:</strong>
+                    <span style="color: green;">Correct</span>
+                </p>
+            {% else %}
+                <p>
+                    <strong>Result:</strong>
+                    <span style="color: #c0392b;">Incorrect</span>
+                </p>
+            {% endif %}
+
+            <p>
+                <strong>Explanation:</strong>
+                {{ question.explanation }}
+            </p>
+
+        </div>
+        {% else %}
+            <p>No individual question feedback is available.</p>
+        {% endfor %}
+
+        <h2>Prerequisite performance</h2>
+
+        {% for prerequisite, score in result.prerequisite_scores.items() %}
+        <div class="request-summary">
+            <strong>{{ prerequisite }}</strong>
+            <p>Score: {{ score }}%</p>
+        </div>
+        {% endfor %}
+
+<h2>Assessment coverage</h2>
+
+{% if unassessed_prerequisites %}
+    <p>
+        The following prerequisites could not be assessed because
+        diagnostic questions are not currently available.
+        No score has been assigned to them.
+    </p>
+
+    <ul>
+        {% for prerequisite in unassessed_prerequisites %}
+            <li>
+                <strong>{{ prerequisite }}</strong>
+                — Not assessed
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>
+        All identified prerequisites had diagnostic questions available.
+    </p>
+{% endif %}
+
+        <h2>Areas to improve</h2>
+
+        {% if recommendations.review_prerequisites %}
+            <ul>
+                {% for prerequisite in recommendations.review_prerequisites %}
+                    <li>{{ prerequisite }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No prerequisite review areas were identified by this assessment.</p>
+        {% endif %}
+
+        <h2>Recommended next steps</h2>
+
+        <ul>
+            {% for step in recommendations.recommended_next_steps %}
+                <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
+
+        <p class="lead">
+            <strong>Note:</strong> This assessment uses predefined questions
+            and rule-based scoring. It is an initial diagnostic, not a
+            comprehensive measure of your knowledge.
+        </p>
+
+        <div class="actions">
+
+            <a class="primary button"
+               href="{{ url_for('personalized_learning_path', assessment_code=assessment_code) }}">
+                Continue Learning →
+            </a>
+
+            <a class="secondary-button" href="{{ url_for('index') }}">
+                Submit another request
+            </a>
+
+            <a class="secondary-button" href="{{ url_for('my_requests') }}">
+                View my requests
+            </a>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

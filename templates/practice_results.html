@@ -1,0 +1,119 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Practice Results — LearnLoop{% endblock %}
+
+{% block content %}
+
+<div class="feedback-wrap">
+
+    <div class="breadcrumb">
+        <a href="/practice/{{ module }}">← Back to practice</a>
+        <span>/</span>
+        Results
+    </div>
+
+    <section class="feedback-card">
+
+        <div class="eyebrow">PRACTICE SESSION · RESULTS</div>
+
+        <h1>Your practice results</h1>
+
+        <p class="lead">
+            You completed all {{ total_questions }} questions.
+            Review your answers and feedback below.
+        </p>
+
+        <div class="mini-stats">
+            <span>{{ correct_count }} correct out of {{ total_questions }}</span>
+            <b>{{ score_percentage }}% accuracy</b>
+        </div>
+
+        <div class="explain-box">
+            <div class="eyebrow">SESSION SUMMARY</div>
+            <p>
+                {% if score_percentage == 100 %}
+                    Excellent work. You answered every question correctly.
+                {% elif score_percentage >= 70 %}
+                    Good progress. Review the questions you missed.
+                {% elif score_percentage >= 40 %}
+                    You're developing your understanding. Revisit the explanations.
+                {% else %}
+                    This topic needs more practice. Review the lessons before trying again.
+                {% endif %}
+            </p>
+        </div>
+
+    </section>
+
+    {% for result in results %}
+
+    <article class="question-card">
+
+        <div class="question-top">
+            <span class="eyebrow">QUESTION {{ loop.index }} OF {{ total_questions }}</span>
+
+            <span class="result-mark {{ 'good' if result.correct else 'needs' }}">
+                {{ '✓' if result.correct else '↗' }}
+            </span>
+        </div>
+
+        <h2>{{ result.prompt }}</h2>
+
+        <div class="review-box">
+
+            <span class="muted tiny">YOUR ANSWER</span>
+            <strong>{{ result.submitted }}</strong>
+
+            {% if result.working %}
+                <span class="muted tiny">YOUR WORKING</span>
+                <p class="student-work">{{ result.working }}</p>
+            {% endif %}
+
+            {% if not result.correct %}
+                <span class="muted tiny">EXPECTED ANSWER</span>
+                <strong>{{ result.expected }}</strong>
+            {% endif %}
+
+        </div>
+
+        <div class="explain-box">
+            <div class="eyebrow">
+                {{ 'FEEDBACK' if result.correct else 'REVIEW THIS CONCEPT' }}
+            </div>
+
+            <p>{{ result.feedback }}</p>
+
+            {% if not result.correct %}
+                <p><b>Hint:</b> {{ result.hint }}</p>
+            {% endif %}
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+    <section class="feedback-card">
+
+        <div class="eyebrow">OVERALL MODULE PROGRESS</div>
+
+        <div class="mini-stats">
+            <span>{{ stats.n }} total attempts in this module</span>
+            <b>
+                {{ ((stats.c / stats.n) * 100)|round|int if stats.n else 0 }}% accuracy
+            </b>
+        </div>
+
+        <a class="primary button" href="/practice/{{ module }}">
+            Practise again →
+        </a>
+
+        <a class="secondary-button" href="/progress">
+            View progress
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}
