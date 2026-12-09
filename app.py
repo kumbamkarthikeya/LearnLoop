@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, Response
 import sqlite3, csv, io, re, os, secrets, json
+import time
+import logging
 import psycopg
 from psycopg.rows import dict_row
 from pathlib import Path
@@ -12,6 +14,29 @@ from learnloop.recommendations import generate_adaptive_recommendations
 from learnloop.lesson_engine import build_personalized_learning_path
 
 app = Flask(__name__)
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("learnloop.performance")
+@app.before_request
+def start_request_timer():
+    request.environ["learnloop.started_at"] = time.perf_counter()
+
+
+@app.after_request
+def log_request_duration(response):
+    started_at = request.environ.get("learnloop.started_at")
+
+    if started_at is not None:
+        duration_ms = (time.perf_counter() - started_at) * 1000
+
+        logger.info(
+            "PERFORMANCE %s %s status=%s duration_ms=%.2f",
+            request.method,
+            request.path,
+            response.status_code,
+            duration_ms,
+        )
+
+    return response
 DB_PATH = Path(__file__).with_name('learning_data.db')
 SECRET_PATH = Path(__file__).with_name('.learnloop_secret')
 
@@ -726,8 +751,14 @@ def export_csv():
 def reset():
     session.clear(); return redirect(url_for('index'))
 
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
+
+
 @app.errorhandler(404)
-def not_found(_): return redirect(url_for('index'))
+def not_found(_):
+    return redirect(url_for('index'))
 
 if __name__ == '__main__':
     init_db()
