@@ -190,42 +190,6 @@ def init_db():
                     TEXT NOT NULL DEFAULT '[]'
                 ''')
 
-def init_db():
-    with db() as con:
-        con.execute('''CREATE TABLE IF NOT EXISTS learners(id TEXT PRIMARY KEY, name TEXT, level TEXT, stream TEXT, created_at TEXT)''')
-        con.execute('''CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, learner_id TEXT, module TEXT, question TEXT, answer TEXT, working TEXT, correct INTEGER, feedback TEXT, created_at TEXT)''')
-        con.execute('''CREATE TABLE IF NOT EXISTS learning_requests(id INTEGER PRIMARY KEY AUTOINCREMENT, request_code TEXT UNIQUE NOT NULL, learner_id TEXT NOT NULL, name TEXT, education_level TEXT NOT NULL, stream TEXT, subject TEXT NOT NULL, topic TEXT NOT NULL, request_text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'received', created_at TEXT NOT NULL)''')
-        con.execute('''CREATE TABLE IF NOT EXISTS assessments(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            assessment_code TEXT UNIQUE NOT NULL,
-            request_code TEXT NOT NULL,
-            learner_id TEXT NOT NULL,
-            total_questions INTEGER NOT NULL,
-            correct_count INTEGER NOT NULL,
-            score_percentage REAL NOT NULL,
-            prerequisite_scores TEXT NOT NULL,
-            needs_improvement TEXT NOT NULL,
-            mastered_prerequisites TEXT NOT NULL,
-                        recommended_next_steps TEXT NOT NULL,
-            unassessed_prerequisites TEXT NOT NULL DEFAULT '[]',
-            created_at TEXT NOT NULL
-        )''')
-
-        # Safely add the column to databases created by older versions.
-        assessment_columns = {
-            row['name']
-            for row in con.execute(
-                'PRAGMA table_info(assessments)'
-            ).fetchall()
-        }
-
-        if 'unassessed_prerequisites' not in assessment_columns:
-            con.execute(
-                '''ALTER TABLE assessments
-                   ADD COLUMN unassessed_prerequisites
-                   TEXT NOT NULL DEFAULT '[]' '''
-            )
-
 def learner_id():
     if 'learner_id' not in session:
         # Version 0 has no account system yet. If this local prototype contains
