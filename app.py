@@ -47,9 +47,8 @@ MODULES = {
 ALIASES = {'math':'algebra','mathematics':'algebra','algebra':'algebra','chemical thermodynamics':'thermodynamics','thermodynamics':'thermodynamics','physics':'motion','kinematics':'motion','motion':'motion','biology':'cells','cell biology':'cells','programming':'programming','python':'programming','computer science':'programming','cse':'programming','history':'history','french revolution':'history','economics':'economics','microeconomics':'economics','ece':'circuits','eee':'circuits','electrical':'circuits','circuits':'circuits','civil':'civil','statics':'civil','engineering mechanics':'civil'}
 
 
-@contextmanager
-def db():
- class PostgresConnection:
+
+class PostgresConnection:
     def __init__(self, connection):
         self.connection = connection
 
