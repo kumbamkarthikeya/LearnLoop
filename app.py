@@ -90,10 +90,10 @@ class PostgresConnection:
     def close(self):
         self.connection.close()
 
-
 @contextmanager
 def db():
     database_url = os.environ.get('DATABASE_URL', '').strip()
+    connect_started = time.perf_counter()
 
     if database_url:
         if database_url.startswith('postgres://'):
@@ -104,10 +104,22 @@ def db():
             row_factory=dict_row
         )
         con = PostgresConnection(raw_connection)
+        backend = 'postgres'
 
     else:
         con = sqlite3.connect(DB_PATH)
         con.row_factory = sqlite3.Row
+        backend = 'sqlite'
+
+    connect_duration_ms = (
+        time.perf_counter() - connect_started
+    ) * 1000
+
+    logger.info(
+        "PERFORMANCE db_connect backend=%s duration_ms=%.2f",
+        backend,
+        connect_duration_ms
+    )
 
     try:
         yield con
@@ -119,7 +131,6 @@ def db():
 
     finally:
         con.close()
-
 
 def init_db():
     use_postgres = bool(
