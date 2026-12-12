@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, Response
+from flask import Flask, render_template, request, redirect, url_for, session, flash, Response, g
 import sqlite3, csv, io, re, os, secrets, json
 import time
 import logging
@@ -90,8 +90,20 @@ class PostgresConnection:
     def close(self):
         self.connection.close()
 
-@contextmanager
-def db():
+@app.teardown_appcontext
+def close_db_connection(error):
+    con = g.pop('db_con', None)
+    if con is not None:
+        try:
+            if error:
+                con.rollback()
+            else:
+                con.commit()
+        finally:
+            con.close()
+
+
+def _open_raw_db():
     database_url = os.environ.get('DATABASE_URL', '').strip()
     connect_started = time.perf_counter()
 
@@ -105,32 +117,30 @@ def db():
         )
         con = PostgresConnection(raw_connection)
         backend = 'postgres'
-
     else:
         con = sqlite3.connect(DB_PATH)
         con.row_factory = sqlite3.Row
         backend = 'sqlite'
 
-    connect_duration_ms = (
-        time.perf_counter() - connect_started
-    ) * 1000
-
+    connect_duration_ms = (time.perf_counter() - connect_started) * 1000
     logger.info(
         "PERFORMANCE db_connect backend=%s duration_ms=%.2f",
         backend,
         connect_duration_ms
     )
+    return con
+
+
+@contextmanager
+def db():
+    if 'db_con' not in g:
+        g.db_con = _open_raw_db()
 
     try:
-        yield con
-        con.commit()
-
+        yield g.db_con
     except Exception:
-        con.rollback()
+        g.db_con.rollback()
         raise
-
-    finally:
-        con.close()
 
 def init_db():
     use_postgres = bool(
@@ -144,7 +154,8 @@ def init_db():
     else:
         id_definition = 'INTEGER PRIMARY KEY AUTOINCREMENT'
 
-    with db() as con:
+    con = _open_raw_db()
+    try:
         con.execute('''
             CREATE TABLE IF NOT EXISTS learners (
                 id TEXT PRIMARY KEY,
@@ -210,7 +221,6 @@ def init_db():
                 unassessed_prerequisites
                 TEXT NOT NULL DEFAULT '[]'
             ''')
-
         else:
             assessment_columns = {
                 row['name']
@@ -226,17 +236,19 @@ def init_db():
                     TEXT NOT NULL DEFAULT '[]'
                 ''')
 
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
 def learner_id():
     if 'learner_id' not in session:
         # Version 0 has no account system yet. If this local prototype contains
         # exactly one learner's requests, reconnect that learner after an older
         # release invalidated the browser cookie during a server restart.
-        with db() as con:
-            rows = con.execute('SELECT DISTINCT learner_id FROM learning_requests').fetchall()
-        if len(rows) == 1:
-            session['learner_id'] = rows[0]['learner_id']
-        else:
-            session['learner_id'] = secrets.token_hex(8)
+        session['learner_id'] = secrets.token_hex(8)
     return session['learner_id']
 
 def detect_module(prompt):
@@ -771,6 +783,7 @@ def favicon():
 def not_found(_):
     return redirect(url_for('index'))
 
+init_db()
+
 if __name__ == '__main__':
-    init_db()
     app.run(debug=False)
