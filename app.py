@@ -250,7 +250,6 @@ ALIASES = {
     'civil': 'civil', 'statics': 'civil', 'engineering mechanics': 'civil'
 }
 
-
 class PostgresConnection:
     def __init__(self, connection, pool=None):
         self.connection = connection
@@ -264,7 +263,10 @@ class PostgresConnection:
         self.connection.commit()
 
     def rollback(self):
-        self.connection.rollback()
+        try:
+            self.connection.rollback()
+        except Exception:
+            pass
 
     def close(self):
         if self.pool is not None:
@@ -273,7 +275,10 @@ class PostgresConnection:
                 return
             except Exception:
                 pass
-        self.connection.close()
+        try:
+            self.connection.close()
+        except Exception:
+            pass
 
 
 _pg_pool = None
@@ -293,6 +298,9 @@ def _get_pg_pool(database_url):
             conninfo=_normalize_postgres_url(database_url),
             min_size=1,
             max_size=4,
+            max_idle=180,
+            max_lifetime=1800,
+            check=ConnectionPool.check_connection,
             open=True,
             kwargs={"row_factory": dict_row},
         )
@@ -305,7 +313,7 @@ def _open_raw_db():
 
     if database_url:
         pool = _get_pg_pool(database_url)
-        raw_connection = pool.getconn()
+        raw_connection = pool.getconn(timeout=5)
         con = PostgresConnection(raw_connection, pool=pool)
         backend = 'postgres'
     else:
@@ -320,7 +328,6 @@ def _open_raw_db():
         connect_duration_ms
     )
     return con
-
 
 @contextmanager
 def db():
